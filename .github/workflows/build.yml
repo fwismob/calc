@@ -16,8 +16,17 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: 8.7
-      - run: gradle assembleDebug
+      - name: Build debug APK
+        run: |
+          F=$(find . -name settings.gradle.kts -not -path './.git/*' | head -n 1)
+          if [ -z "$F" ]; then
+            echo "settings.gradle.kts was not found. Files in repo:"
+            find . -not -path './.git/*' -maxdepth 3 | head -n 50
+            exit 1
+          fi
+          cd "$(dirname "$F")"
+          gradle assembleDebug
       - uses: actions/upload-artifact@v4
         with:
           name: FriendlyCalculator-APK
-          path: app/build/outputs/apk/debug/app-debug.apk
+          path: "**/app-debug.apk"
